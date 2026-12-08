@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f7f3eb;
+  font-family: Arial, sans-serif;
+  color: #29251f;
+}
+
+.container {
+  max-width: 800px;
+  margin: auto;
+  padding: 80px 24px;
+  text-align: center;
+}
+
+.brand {
+  color: #946b43;
+  font-weight: bold;
+  letter-spacing: 4px;
+}
+
+h1 {
+  font-size: clamp(32px, 6vw, 48px);
+  margin-bottom: 16px;
+}
+
+.status-card {
+  background: white;
+  max-width: 400px;
+  margin: 40px auto;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.connected {
+  color: #16803c;
+  font-weight: bold;
+}
+
+button {
+  background: #29251f;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #946b43;
+}

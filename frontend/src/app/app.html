@@ -1,0 +1,34 @@
+<main class="container">
+
+  <span class="brand">SHOPSENSE AI</span>
+
+  <h1>Shop smarter. Style better.</h1>
+
+  <p>
+    Your Agentic Multimodal Personal Shopping Assistant.
+  </p>
+
+  <div class="status-card">
+
+    <h2>System Status</h2>
+
+    <p>Frontend: Running</p>
+
+    <p>
+      Backend:
+      <span
+        [class.connected]="backendStatus() === 'healthy'"
+      >
+        {{ backendStatus() }}
+      </span>
+    </p>
+
+    <p>API Version: {{ backendVersion() }}</p>
+
+    <button (click)="checkBackend()">
+      Check Connection
+    </button>
+
+  </div>
+
+</main>

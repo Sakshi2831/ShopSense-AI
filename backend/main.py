@@ -1,0 +1,40 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI(
+    title="ShopSense AI",
+    description="Agentic Multimodal Personal Shopping Assistant",
+    version="0.1.0"
+)
+
+# Allowed frontend origins
+origins = [
+    "http://localhost:4200",
+    "http://127.0.0.1:4200"
+]
+
+# Configure CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["GET"],
+    allow_headers=["*"]
+)
+
+
+@app.get("/")
+def home():
+    return {
+        "application": "ShopSense AI",
+        "message": "Welcome to ShopSense AI",
+        "status": "running"
+    }
+
+
+@app.get("/api/health")
+def health_check():
+    return {
+        "status": "healthy",
+        "version": "0.1.0"
+    }
