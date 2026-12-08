@@ -1,0 +1,30 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Angular and Node.js
+node_modules/
+dist/
+.angular/
+
+# AI models and datasets
+data/*
+models/
+*.faiss
+*.pkl
+
+# Testing
+.pytest_cache/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
