@@ -1,3 +1,4 @@
+from backend.routers import products
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -22,6 +23,8 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+# Register product routes
+app.include_router(products.router)
 
 @app.get("/")
 def home():

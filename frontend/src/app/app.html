@@ -1,34 +1,128 @@
+<header class="navbar">
+  <div class="logo">ShopSense AI</div>
+
+  <span class="server-status">
+    API: {{ backendStatus() }}
+  </span>
+</header>
+
 <main class="container">
 
-  <span class="brand">SHOPSENSE AI</span>
+  <section class="hero">
 
-  <h1>Shop smarter. Style better.</h1>
+    <span class="brand">
+      YOUR PERSONAL SHOPPING ASSISTANT
+    </span>
 
-  <p>
-    Your Agentic Multimodal Personal Shopping Assistant.
-  </p>
-
-  <div class="status-card">
-
-    <h2>System Status</h2>
-
-    <p>Frontend: Running</p>
+    <h1>Shop smarter. Style better.</h1>
 
     <p>
-      Backend:
-      <span
-        [class.connected]="backendStatus() === 'healthy'"
-      >
-        {{ backendStatus() }}
-      </span>
+      Discover products from multiple shopping platforms.
     </p>
 
-    <p>API Version: {{ backendVersion() }}</p>
+    <form
+      class="search-box"
+      (ngSubmit)="searchProducts()"
+    >
 
-    <button (click)="checkBackend()">
-      Check Connection
-    </button>
+      <input
+        type="text"
+        name="searchQuery"
+        [(ngModel)]="searchQuery"
+        placeholder="What are you looking for?"
+        maxlength="200"
+      />
 
-  </div>
+      <button
+        type="submit"
+        [disabled]="loading()"
+      >
+        {{ loading() ? 'Searching...' : 'Search' }}
+      </button>
+
+    </form>
+
+  </section>
+
+  @if (loading()) {
+    <p class="message">
+      Finding products for you...
+    </p>
+  }
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (
+    hasSearched() &&
+    !loading() &&
+    !errorMessage() &&
+    products().length === 0
+  ) {
+    <p class="message">No products found.</p>
+  }
+
+  @if (products().length > 0) {
+
+    <h2 class="results-heading">
+      Search Results ({{ products().length }})
+    </h2>
+
+    <div class="product-grid">
+
+      @for (product of products(); track $index) {
+
+        <article class="product-card">
+
+          @if (product.thumbnail) {
+            <img
+              [src]="product.thumbnail"
+              [alt]="product.title"
+              loading="lazy"
+            />
+          }
+
+          <div class="product-info">
+
+            <span class="seller">
+              {{ product.source || 'Unknown seller' }}
+            </span>
+
+            <h3>{{ product.title }}</h3>
+
+            <p class="price">
+              {{ product.price || 'Price unavailable' }}
+            </p>
+
+            @if (product.rating !== null) {
+              <p>★ {{ product.rating }}</p>
+            }
+
+            @if (product.delivery) {
+              <p class="delivery">
+                {{ product.delivery }}
+              </p>
+            }
+
+            @if (product.product_link) {
+              <a
+                [href]="product.product_link"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Product
+              </a>
+            }
+
+          </div>
+
+        </article>
+
+      }
+
+    </div>
+
+  }
 
 </main>
