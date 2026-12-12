@@ -1,12 +1,16 @@
 <header class="navbar">
+
   <div class="logo">ShopSense AI</div>
 
   <span class="server-status">
     API: {{ backendStatus() }}
   </span>
+
 </header>
 
 <main class="container">
+
+  <!-- Hero Section -->
 
   <section class="hero">
 
@@ -44,15 +48,27 @@
 
   </section>
 
+  <!-- Loading Message -->
+
   @if (loading()) {
+
     <p class="message">
       Finding products for you...
     </p>
+
   }
 
+  <!-- Error Message -->
+
   @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
+
+    <p class="error">
+      {{ errorMessage() }}
+    </p>
+
   }
+
+  <!-- No Search Results -->
 
   @if (
     hasSearched() &&
@@ -60,27 +76,165 @@
     !errorMessage() &&
     products().length === 0
   ) {
-    <p class="message">No products found.</p>
+
+    <p class="message">
+      No products found.
+    </p>
+
   }
+
+  <!-- Product Results Section -->
 
   @if (products().length > 0) {
 
+    <!-- Filters -->
+
+    <div class="filters">
+
+      <!-- Minimum Price -->
+
+      <div class="filter-group">
+
+        <label for="minPrice">
+          Minimum Price (₹)
+        </label>
+
+        <input
+          id="minPrice"
+          type="number"
+          min="0"
+          placeholder="0"
+          [ngModel]="minPrice()"
+          (ngModelChange)="minPrice.set($event)"
+        />
+
+      </div>
+
+      <!-- Maximum Price -->
+
+      <div class="filter-group">
+
+        <label for="maxPrice">
+          Maximum Price (₹)
+        </label>
+
+        <input
+          id="maxPrice"
+          type="number"
+          min="0"
+          placeholder="No limit"
+          [ngModel]="maxPrice()"
+          (ngModelChange)="maxPrice.set($event)"
+        />
+
+      </div>
+
+      <!-- Shopping Platform -->
+
+      <div class="filter-group">
+
+        <label for="platform">
+          Shopping Platform
+        </label>
+
+        <select
+          id="platform"
+          [ngModel]="selectedPlatform()"
+          (ngModelChange)="selectedPlatform.set($event)"
+        >
+
+          <option value="all">
+            All Platforms
+          </option>
+
+          @for (platform of platforms(); track platform) {
+
+            <option [value]="platform">
+              {{ platform }}
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+      <!-- Sorting -->
+
+      <div class="filter-group">
+
+        <label for="sort">
+          Sort By
+        </label>
+
+        <select
+          id="sort"
+          [ngModel]="sortBy()"
+          (ngModelChange)="sortBy.set($event)"
+        >
+
+          <option value="relevance">
+            Relevance
+          </option>
+
+          <option value="low">
+            Price: Low to High
+          </option>
+
+          <option value="high">
+            Price: High to Low
+          </option>
+
+        </select>
+
+      </div>
+
+      <!-- Reset Button -->
+
+      <button
+        type="button"
+        (click)="resetFilters()"
+      >
+        Reset
+      </button>
+
+    </div>
+
+    
+    <!-- Results Heading -->
+
     <h2 class="results-heading">
-      Search Results ({{ products().length }})
+
+      Search Results ({{ filteredProducts().length }})
+
     </h2>
+
+    <!-- No Matching Products -->
+
+    @if (filteredProducts().length === 0) {
+
+      <p class="message">
+        No products match your selected filters.
+      </p>
+
+    }
+
+    <!-- Product Grid -->
 
     <div class="product-grid">
 
-      @for (product of products(); track $index) {
+      @for (product of filteredProducts(); track $index) {
 
         <article class="product-card">
 
           @if (product.thumbnail) {
+
             <img
               [src]="product.thumbnail"
               [alt]="product.title"
               loading="lazy"
             />
+
           }
 
           <div class="product-info">
@@ -89,23 +243,30 @@
               {{ product.source || 'Unknown seller' }}
             </span>
 
-            <h3>{{ product.title }}</h3>
+            <h3>
+              {{ product.title }}
+            </h3>
 
             <p class="price">
               {{ product.price || 'Price unavailable' }}
             </p>
 
-            @if (product.rating !== null) {
+            @if (product.rating != null) {
+
               <p>★ {{ product.rating }}</p>
+
             }
 
             @if (product.delivery) {
+
               <p class="delivery">
                 {{ product.delivery }}
               </p>
+
             }
 
             @if (product.product_link) {
+
               <a
                 [href]="product.product_link"
                 target="_blank"
@@ -113,6 +274,7 @@
               >
                 View Product
               </a>
+
             }
 
           </div>

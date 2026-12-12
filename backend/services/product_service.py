@@ -59,11 +59,24 @@ def search_products(
     shopping_results = data.get("shopping_results", [])
 
     products = []
+    seen_products = set()
 
     for item in shopping_results:
 
         if not item.get("title"):
             continue
+                # Create a key to identify duplicate listings
+        duplicate_key = (
+            " ".join(item.get("title", "").lower().split()),
+            (item.get("source") or "").lower().strip(),
+            item.get("extracted_price")
+        )
+
+        # Skip duplicate listings
+        if duplicate_key in seen_products:
+            continue
+
+        seen_products.add(duplicate_key)
 
         product = Product(
             product_id=item.get("product_id"),
