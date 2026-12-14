@@ -1,3 +1,4 @@
+
 import {
   Component,
   inject,
@@ -7,11 +8,18 @@ import {
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { Api, Product } from './services/api';
+import { DecimalPipe } from '@angular/common';
+import { Subscription } from 'rxjs';
+
+import {
+  Api,
+  Product,
+  ProductComparisonResponse
+} from './services/api';
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule],
+  imports: [FormsModule, DecimalPipe],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
@@ -39,13 +47,27 @@ export class App implements OnInit {
   selectedPlatform = signal('all');
   sortBy = signal('relevance');
 
+  // Price comparison state
+  selectedProduct = signal<Product | null>(null);
+
+  comparisonResult =
+    signal<ProductComparisonResponse | null>(null);
+
+  comparisonLoading = signal(false);
+  comparisonError = signal('');
+  showComparison = signal(false);
+
+  private comparisonSubscription?: Subscription;
+
   // Extract available shopping platforms
   platforms = computed(() => {
+
     return [...new Set(
       this.products()
         .map(product => product.source)
         .filter((source): source is string => !!source)
     )].sort();
+
   });
 
   // Filter and sort products
@@ -60,25 +82,31 @@ export class App implements OnInit {
 
     // Minimum price filter
     if (min !== null) {
+
       result = result.filter(product =>
         typeof product.extracted_price === 'number' &&
         product.extracted_price >= min
       );
+
     }
 
     // Maximum price filter
     if (max !== null) {
+
       result = result.filter(product =>
         typeof product.extracted_price === 'number' &&
         product.extracted_price <= max
       );
+
     }
 
     // Shopping platform filter
     if (platform !== 'all') {
+
       result = result.filter(product =>
         product.source === platform
       );
+
     }
 
     // Price sorting
@@ -89,7 +117,6 @@ export class App implements OnInit {
         const priceA = a.extracted_price;
         const priceB = b.extracted_price;
 
-        // Handle missing prices
         if (typeof priceA !== 'number') {
           return typeof priceB !== 'number' ? 0 : 1;
         }
@@ -122,13 +149,17 @@ export class App implements OnInit {
     this.api.getHealth().subscribe({
 
       next: (response) => {
+
         this.backendStatus.set(response.status);
         this.backendVersion.set(response.version);
+
       },
 
       error: () => {
+
         this.backendStatus.set('Disconnected');
         this.backendVersion.set('');
+
       }
 
     });
@@ -164,7 +195,9 @@ export class App implements OnInit {
 
     }
 
+    this.closeComparison();
     this.resetFilters();
+
     this.loading.set(true);
     this.errorMessage.set('');
     this.products.set([]);
@@ -173,8 +206,6 @@ export class App implements OnInit {
     this.api.searchProducts(query, 10).subscribe({
 
       next: (response) => {
-
-        
 
         this.products.set(response.products);
         this.loading.set(false);
@@ -194,6 +225,58 @@ export class App implements OnInit {
       }
 
     });
+
+  }
+
+  // Compare prices across shopping platforms
+  comparePrices(product: Product): void {
+
+    if (this.comparisonLoading()) {
+      return;
+    }
+
+    this.selectedProduct.set(product);
+    this.comparisonResult.set(null);
+    this.comparisonError.set('');
+    this.comparisonLoading.set(true);
+    this.showComparison.set(true);
+
+    this.comparisonSubscription =
+      this.api.compareProducts(product, 20).subscribe({
+
+        next: (response) => {
+
+          this.comparisonResult.set(response);
+          this.comparisonLoading.set(false);
+
+        },
+
+        error: (error) => {
+
+          console.error('Comparison error:', error);
+
+          this.comparisonError.set(
+            'Unable to compare prices. Please try again.'
+          );
+
+          this.comparisonLoading.set(false);
+
+        }
+
+      });
+
+  }
+
+  // Close comparison panel
+  closeComparison(): void {
+
+    this.comparisonSubscription?.unsubscribe();
+
+    this.showComparison.set(false);
+    this.selectedProduct.set(null);
+    this.comparisonResult.set(null);
+    this.comparisonError.set('');
+    this.comparisonLoading.set(false);
 
   }
 

@@ -1,3 +1,4 @@
+
 <header class="navbar">
 
   <div class="logo">ShopSense AI</div>
@@ -83,15 +84,11 @@
 
   }
 
-  <!-- Product Results Section -->
+  <!-- Product Results -->
 
   @if (products().length > 0) {
 
-    <!-- Filters -->
-
     <div class="filters">
-
-      <!-- Minimum Price -->
 
       <div class="filter-group">
 
@@ -110,8 +107,6 @@
 
       </div>
 
-      <!-- Maximum Price -->
-
       <div class="filter-group">
 
         <label for="maxPrice">
@@ -128,8 +123,6 @@
         />
 
       </div>
-
-      <!-- Shopping Platform -->
 
       <div class="filter-group">
 
@@ -159,8 +152,6 @@
 
       </div>
 
-      <!-- Sorting -->
-
       <div class="filter-group">
 
         <label for="sort">
@@ -189,8 +180,6 @@
 
       </div>
 
-      <!-- Reset Button -->
-
       <button
         type="button"
         (click)="resetFilters()"
@@ -200,16 +189,11 @@
 
     </div>
 
-    
-    <!-- Results Heading -->
-
     <h2 class="results-heading">
 
       Search Results ({{ filteredProducts().length }})
 
     </h2>
-
-    <!-- No Matching Products -->
 
     @if (filteredProducts().length === 0) {
 
@@ -243,9 +227,7 @@
               {{ product.source || 'Unknown seller' }}
             </span>
 
-            <h3>
-              {{ product.title }}
-            </h3>
+            <h3>{{ product.title }}</h3>
 
             <p class="price">
               {{ product.price || 'Price unavailable' }}
@@ -265,17 +247,30 @@
 
             }
 
-            @if (product.product_link) {
+            <div class="product-actions">
 
-              <a
-                [href]="product.product_link"
-                target="_blank"
-                rel="noopener noreferrer"
+              @if (product.product_link) {
+
+                <a
+                  [href]="product.product_link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View Product
+                </a>
+
+              }
+
+              <button
+                type="button"
+                class="compare-button"
+                [disabled]="comparisonLoading()"
+                (click)="comparePrices(product)"
               >
-                View Product
-              </a>
+                Compare Prices
+              </button>
 
-            }
+            </div>
 
           </div>
 
@@ -288,3 +283,444 @@
   }
 
 </main>
+
+<!-- Price Comparison Panel -->
+
+@if (showComparison()) {
+
+  <div
+    class="comparison-overlay"
+    (click)="closeComparison()"
+  >
+
+    <section
+      class="comparison-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="comparison-title"
+      tabindex="0"
+      (keydown.escape)="closeComparison()"
+      (click)="$event.stopPropagation()"
+    >
+
+      <div class="comparison-header">
+
+        <div>
+
+          <span class="brand">
+            SHOPSENSE AI
+          </span>
+
+          <h2 id="comparison-title">
+            Price Comparison
+          </h2>
+
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          aria-label="Close comparison"
+          (click)="closeComparison()"
+        >
+          ×
+        </button>
+
+      </div>
+
+      <!-- Selected Product -->
+
+      @if (selectedProduct(); as product) {
+
+        <div class="selected-product">
+
+          @if (product.thumbnail) {
+
+            <img
+              [src]="product.thumbnail"
+              [alt]="product.title"
+            />
+
+          }
+
+          <div>
+
+            <span class="seller">
+              {{ product.source || 'Unknown seller' }}
+            </span>
+
+            <h3>{{ product.title }}</h3>
+
+            <p class="price">
+              {{ product.price || 'Price unavailable' }}
+            </p>
+
+          </div>
+
+        </div>
+
+      }
+
+      <!-- Comparison Loading -->
+
+      @if (comparisonLoading()) {
+
+        <div class="comparison-loading">
+
+          <div class="spinner"></div>
+
+          <h3>Finding better deals...</h3>
+
+          <p>
+            Searching shopping platforms and matching
+            product specifications.
+          </p>
+
+        </div>
+
+      }
+
+      <!-- Comparison Error -->
+
+      @if (comparisonError()) {
+
+        <p class="error">
+          {{ comparisonError() }}
+        </p>
+
+        @if (selectedProduct(); as product) {
+
+          <button
+            type="button"
+            (click)="comparePrices(product)"
+          >
+            Try Again
+          </button>
+
+        }
+
+      }
+
+      <!-- Comparison Results -->
+
+      @if (comparisonResult(); as result) {
+
+        <!-- Best Deal -->
+
+        @if (result.best_deal; as deal) {
+
+          <div class="best-deal">
+
+            <span class="deal-label">
+              BEST POTENTIAL DEAL
+            </span>
+
+            <h3>
+              {{ deal.source || 'Unknown seller' }}
+            </h3>
+
+            <p class="deal-price">
+              {{ deal.price ||
+                ('₹' + (deal.extracted_price | number:'1.0-2')) }}
+            </p>
+
+            <p class="savings">
+
+              Save ₹{{ deal.savings | number:'1.0-2' }}
+
+              ({{ deal.savings_percentage | number:'1.0-2' }}%)
+
+            </p>
+
+            <p class="match-score">
+
+              Similarity score:
+              {{ deal.similarity_score * 100 | number:'1.0-1' }}%
+
+            </p>
+
+            @if (deal.product_link) {
+
+              <a
+                class="deal-link"
+                [href]="deal.product_link"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View Deal
+              </a>
+
+            }
+
+          </div>
+
+        } @else {
+
+          <div class="no-deal">
+
+            <h3>No cheaper matching listing found</h3>
+
+            <p>
+              We could not identify a cheaper same-product
+              candidate among the retrieved listings.
+            </p>
+
+          </div>
+
+        }
+
+        <!-- Same Product Candidates -->
+
+        <section class="comparison-section">
+
+          <h3>
+
+            Possible Same-Product Matches
+            ({{ result.same_products.length }})
+
+          </h3>
+
+          @if (result.same_products.length === 0) {
+
+            <p class="empty-state">
+              No same-product candidates found.
+            </p>
+
+          }
+
+          @for (
+            product of result.same_products;
+            track $index
+          ) {
+
+            <article class="comparison-item">
+
+              @if (product.thumbnail) {
+
+                <img
+                  [src]="product.thumbnail"
+                  [alt]="product.title"
+                  loading="lazy"
+                />
+
+              }
+
+              <div class="comparison-item-info">
+
+                <span class="seller">
+                  {{ product.source || 'Unknown seller' }}
+                </span>
+
+                <h4>{{ product.title }}</h4>
+
+                <strong>
+                  {{ product.price || 'Price unavailable' }}
+                </strong>
+
+                <p class="match-score">
+
+                  Similarity:
+                  {{ product.similarity_score * 100 |
+                    number:'1.0-1' }}%
+
+                </p>
+
+                @if (
+                  product.savings !== null &&
+                  product.savings > 0
+                ) {
+
+                  <p class="savings">
+
+                    Save ₹{{ product.savings | number:'1.0-2' }}
+
+                  </p>
+
+                }
+
+                @if (product.product_link) {
+
+                  <a
+                    [href]="product.product_link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View Product
+                  </a>
+
+                }
+
+              </div>
+
+            </article>
+
+          }
+
+        </section>
+
+        <!-- Different Variants -->
+
+        <details class="comparison-section">
+
+          <summary>
+
+            Different Variants
+            ({{ result.different_variants.length }})
+
+          </summary>
+
+          @if (result.different_variants.length === 0) {
+
+            <p class="empty-state">
+              No different variants found.
+            </p>
+
+          }
+
+          @for (
+            product of result.different_variants;
+            track $index
+          ) {
+
+            <article class="comparison-item">
+
+              @if (product.thumbnail) {
+
+                <img
+                  [src]="product.thumbnail"
+                  [alt]="product.title"
+                  loading="lazy"
+                />
+
+              }
+
+              <div class="comparison-item-info">
+
+                <span class="seller">
+                  {{ product.source || 'Unknown seller' }}
+                </span>
+
+                <h4>{{ product.title }}</h4>
+
+                <strong>
+                  {{ product.price || 'Price unavailable' }}
+                </strong>
+
+                <p class="variant-warning">
+
+                  Different specifications:
+                  {{ product.attribute_conflicts.join(', ') }}
+
+                </p>
+
+                @if (product.product_link) {
+
+                  <a
+                    [href]="product.product_link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View Product
+                  </a>
+
+                }
+
+              </div>
+
+            </article>
+
+          }
+
+        </details>
+
+        <!-- Similar Products -->
+
+        <details class="comparison-section">
+
+          <summary>
+
+            Similar Alternatives
+            ({{ result.similar_products.length }})
+
+          </summary>
+
+          @if (result.similar_products.length === 0) {
+
+            <p class="empty-state">
+              No similar alternatives found.
+            </p>
+
+          }
+
+          @for (
+            product of result.similar_products;
+            track $index
+          ) {
+
+            <article class="comparison-item">
+
+              @if (product.thumbnail) {
+
+                <img
+                  [src]="product.thumbnail"
+                  [alt]="product.title"
+                  loading="lazy"
+                />
+
+              }
+
+              <div class="comparison-item-info">
+
+                <span class="seller">
+                  {{ product.source || 'Unknown seller' }}
+                </span>
+
+                <h4>{{ product.title }}</h4>
+
+                <strong>
+                  {{ product.price || 'Price unavailable' }}
+                </strong>
+
+                <p class="match-score">
+
+                  Similarity:
+                  {{ product.similarity_score * 100 |
+                    number:'1.0-1' }}%
+
+                </p>
+
+                @if (product.product_link) {
+
+                  <a
+                    [href]="product.product_link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View Product
+                  </a>
+
+                }
+
+              </div>
+
+            </article>
+
+          }
+
+        </details>
+
+        <p class="comparison-disclaimer">
+
+          Matches are AI-generated candidates.
+          Verify product specifications, condition,
+          availability and final price before purchasing.
+
+        </p>
+
+      }
+
+    </section>
+
+  </div>
+
+}
